@@ -28,7 +28,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Activate live hourly refresh
+## Run a live refresh manually
 
 1. Create a Supabase project.
 2. Run `supabase/schema.sql` in its SQL editor.
@@ -36,15 +36,16 @@ streamlit run app.py
    the repository's GitHub Actions secrets.
 4. Set the optional `NBA_INJURY_REPORT_PAGE` repository variable when the
    season changes.
-5. Run the `Refresh NBA availability snapshot` workflow once manually.
+5. Run the `Refresh NBA availability snapshot` workflow whenever you want to
+   update the data.
 
-The workflow then runs hourly. It refreshes all 30 conference standings and
-current NBA player-to-team assignments before merging the latest injury report,
-so bracket rank and player availability stay attached to the correct teams. The
-app reads only the latest validated snapshot, keeps a timestamp visible, and
-falls back to the bundled cache when the database cannot be reached. If the
-official NBA page has no current report, the refresh exits cleanly and preserves
-the last validated snapshot.
+The workflow runs only when manually dispatched. It refreshes all 30 conference
+standings and current NBA player-to-team assignments before merging the latest
+injury report, so bracket rank and player availability stay attached to the
+correct teams. The app reads only the latest validated snapshot, keeps a
+timestamp visible, and falls back to the bundled cache when the database cannot
+be reached. If the official NBA page has no current report, the refresh exits
+cleanly and preserves the last validated snapshot.
 
 ## Train on historical games
 

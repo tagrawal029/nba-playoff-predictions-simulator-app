@@ -412,7 +412,7 @@ st.markdown(
       <div class="source-note">
         {meta["source_label"]}
         {" · Rosters checked " + roster_as_of if roster_as_of else ""}
-        · Refresh target: hourly · Cached fallback enabled
+        · Refresh mode: manual · Cached fallback enabled
       </div>
     </section>
     """,
@@ -880,7 +880,7 @@ else:
           <div class="flow-step"><div class="flow-num">01</div><div class="flow-title">Collect</div><div class="flow-copy">NBA game logs, team form, player history, timestamped injury reports.</div></div>
           <div class="flow-step"><div class="flow-num">02</div><div class="flow-title">Shift</div><div class="flow-copy">Every rolling feature stops before tip-off. No postgame availability leakage.</div></div>
           <div class="flow-step"><div class="flow-num">03</div><div class="flow-title">Compare</div><div class="flow-copy">Logistic baseline versus calibrated gradient boosting on a future-season holdout.</div></div>
-          <div class="flow-step"><div class="flow-num">04</div><div class="flow-title">Ship</div><div class="flow-copy">Hourly injury refresh, validated snapshot, cached fallback, visible timestamp.</div></div>
+          <div class="flow-step"><div class="flow-num">04</div><div class="flow-title">Ship</div><div class="flow-copy">Manual data refresh, validated snapshot, cached fallback, visible timestamp.</div></div>
         </div>
         """,
         unsafe_allow_html=True,
