@@ -1,25 +1,16 @@
-# NBA Playoff Predictions Simulator App
+# NBA Playoff Predictions Simulator
 
-RIM//MODEL is the product experience inside the NBA Playoff Predictions
-Simulator App. It combines team
-quality, recent form, matchup context, rest, and pregame player availability to
-forecast games, simulate best-of-seven series, and estimate championship odds.
+RIM//MODEL is a Streamlit app that predicts NBA playoff games and simulates the whole postseason. It looks at team quality, recent form, matchups, rest, and which players are actually available before a game, then uses that to forecast single games, best-of-seven series, and each team's odds of winning the title.
 
-The interface deliberately distinguishes real evidence from demonstration
-content. Without a validated Supabase snapshot and trained model artifact, the
-app launches in **Demonstration Mode** and never invents accuracy metrics.
+If there's no validated Supabase snapshot or trained model available, the app opens in Demonstration Mode. In that mode it shows sample data and does not report any accuracy numbers, so it's always clear what's real and what's a demo.
 
-## Product views
+## What's in the app
 
-- **Matchup Lab** — game win probabilities, adjustable player availability, and
-  plain-language probability drivers across all 30 teams.
-- **Playoff Sim** — 20,000 reproducible simulations with a full round-by-round
-  bracket, a 7–10 play-in tournament, official or custom fields, team spotlight
-  paths, a bracket-chaos control, and universe rerolls.
-- **Model Room** — feature contract, leakage controls, model-comparison method,
-  and live-versus-demo status.
+- Matchup Lab: win probabilities for any game between the 30 teams. You can sit or return players and see which factors are driving the prediction.
+- Playoff Sim: 20,000 simulations you can reproduce, with a full round-by-round bracket, the 7 to 10 play-in tournament, official or custom fields, a path view for any team, a "bracket chaos" slider, and rerolls.
+- Model Room: the features the model uses, how leakage is prevented, how models are compared, and whether the app is running on live or demo data.
 
-## Run locally
+## Run it locally
 
 ```bash
 python3 -m venv .venv
@@ -28,30 +19,21 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Run a live refresh manually
+## Refresh the live data
 
 1. Create a Supabase project.
-2. Run `supabase/schema.sql` in its SQL editor.
-3. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to the app environment and
-   the repository's GitHub Actions secrets.
-4. Set the optional `NBA_INJURY_REPORT_PAGE` repository variable when the
-   season changes.
-5. Run the `Refresh NBA availability snapshot` workflow whenever you want to
-   update the data.
+2. Run `supabase/schema.sql` in the SQL editor.
+3. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to the app environment and to the repo's GitHub Actions secrets.
+4. When the season changes, set the optional `NBA_INJURY_REPORT_PAGE` repository variable.
+5. Run the `Refresh NBA availability snapshot` workflow whenever you want new data.
 
-The workflow runs only when manually dispatched. It refreshes all 30 conference
-standings and current NBA player-to-team assignments before merging the latest
-injury report, so bracket rank and player availability stay attached to the
-correct teams. The app reads only the latest validated snapshot, keeps a
-timestamp visible, and falls back to the bundled cache when the database cannot
-be reached. If the official NBA page has no current report, the refresh exits
-cleanly and preserves the last validated snapshot.
+The workflow only runs when you start it manually. It pulls the current standings and every player's current team first, then merges in the latest injury report, so seeds and injuries line up with the right teams. The app always reads the latest validated snapshot and shows when it was taken. If the database can't be reached, it falls back to the bundled cache, and if the NBA has no current injury report, the refresh stops and keeps the last good snapshot.
 
 ## Train on historical games
 
-Create `data/processed/games.csv` with:
+Create `data/processed/games.csv` with these columns:
 
-- `game_date`, `season`, and binary `home_win`
+- `game_date`, `season`, and `home_win` (0 or 1)
 - `home_court`
 - `net_rating_diff`
 - `recent_form_diff`
@@ -60,9 +42,7 @@ Create `data/processed/games.csv` with:
 - `matchup_diff`
 - `injury_impact_diff`
 
-Every rolling value must be shifted so it contains information available before
-tip-off. Injury features are permitted only when a timestamped pregame report
-exists.
+Every rolling stat has to be shifted so it only uses information from before tip-off. Injury features are only allowed when there's a timestamped pregame report.
 
 ```bash
 python scripts/train_models.py \
@@ -70,11 +50,9 @@ python scripts/train_models.py \
   --games data/processed/games.csv
 ```
 
-The script compares logistic regression with calibrated gradient boosting,
-selects by holdout log loss and Brier score, and writes the winning artifact to
-`artifacts/model_bundle.joblib`.
+The script trains a logistic regression and a calibrated gradient boosting model, picks the one with the better holdout log loss and Brier score, and saves it to `artifacts/model_bundle.joblib`.
 
-## Test
+## Tests
 
 ```bash
 pytest -q
