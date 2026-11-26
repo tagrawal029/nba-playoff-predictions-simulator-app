@@ -6,9 +6,7 @@ If there's no validated Supabase snapshot or trained model available, the app op
 
 ## What's in the app
 
-- Matchup Lab: win probabilities for any game between the 30 teams. You can sit or return players and see which factors are driving the prediction.
-- Playoff Sim: 20,000 simulations you can reproduce, with a full round-by-round bracket, the 7 to 10 play-in tournament, official or custom fields, a path view for any team, a "bracket chaos" slider, and rerolls.
-- Model Room: the features the model uses, how leakage is prevented, how models are compared, and whether the app is running on live or demo data.
+The app has three views. Matchup Lab gives win probabilities for any game between the 30 teams, and you can sit or return players to see which factors are driving the prediction. Playoff Sim runs 20,000 simulations you can reproduce, with a full round-by-round bracket, the 7 to 10 play-in tournament, official or custom fields, a path view for any team, a "bracket chaos" slider, and rerolls. Model Room shows the features the model uses, how leakage is prevented, how models are compared, and whether the app is running on live or demo data.
 
 ## Run it locally
 
@@ -21,26 +19,13 @@ streamlit run app.py
 
 ## Refresh the live data
 
-1. Create a Supabase project.
-2. Run `supabase/schema.sql` in the SQL editor.
-3. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to the app environment and to the repo's GitHub Actions secrets.
-4. When the season changes, set the optional `NBA_INJURY_REPORT_PAGE` repository variable.
-5. Run the `Refresh NBA availability snapshot` workflow whenever you want new data.
+Create a Supabase project and run `supabase/schema.sql` in its SQL editor. Then add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to the app environment and to the repo's GitHub Actions secrets. When the season changes, you can also set the `NBA_INJURY_REPORT_PAGE` repository variable. After that, run the `Refresh NBA availability snapshot` workflow whenever you want new data.
 
 The workflow only runs when you start it manually. It pulls the current standings and every player's current team first, then merges in the latest injury report, so seeds and injuries line up with the right teams. The app always reads the latest validated snapshot and shows when it was taken. If the database can't be reached, it falls back to the bundled cache, and if the NBA has no current injury report, the refresh stops and keeps the last good snapshot.
 
 ## Train on historical games
 
-Create `data/processed/games.csv` with these columns:
-
-- `game_date`, `season`, and `home_win` (0 or 1)
-- `home_court`
-- `net_rating_diff`
-- `recent_form_diff`
-- `rest_diff`
-- `pace_diff`
-- `matchup_diff`
-- `injury_impact_diff`
+Create `data/processed/games.csv` with the columns `game_date`, `season`, `home_win` (0 or 1), `home_court`, `net_rating_diff`, `recent_form_diff`, `rest_diff`, `pace_diff`, `matchup_diff` and `injury_impact_diff`.
 
 Every rolling stat has to be shifted so it only uses information from before tip-off. Injury features are only allowed when there's a timestamped pregame report.
 
